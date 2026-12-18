@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png">
+<title>MarketLens</title>
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{--bg:#0b0d10;--card:#14171c;--ink:#eceff3;--mute:#8b93a1;--line:#242830;--up:#22d18b;--dn:#ff5a72;--acc:#5b8cff}
+:root[data-theme="light"]{--bg:#f4f5f7;--card:#fff;--ink:#14171c;--mute:#6b7280;--line:#e1e4e9;--up:#0a9b5c;--dn:#d6334a;--acc:#2f6bff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 12px;border-bottom:1px solid var(--line)}
+.bar{display:flex;gap:8px;align-items:center}
+.logo{font-weight:800;font-size:17px}.logo i{color:var(--acc);font-style:normal}
+input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.ib{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+#sr{position:absolute;left:12px;right:12px;top:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:50vh;overflow:auto;display:none}
+#sr div{padding:10px 12px;border-bottom:1px solid var(--line)}
+main{max-width:900px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:15px}.mute{color:var(--mute)}.up{color:var(--up)}.dn{color:var(--dn)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.chip{background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.price{font-size:28px;font-weight:700}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.meter b{display:block;height:100%;background:var(--up)}
+.li{padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.li a{color:var(--ink);text-decoration:none}
+.tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:12px 4px;color:var(--mute)}nav button.on{color:var(--acc);font-weight:700}
+.hide{display:none}.note{font-size:12px;color:var(--mute);margin-top:8px}
+.flow{display:flex;flex-wrap:wrap;gap:8px}.node{flex:1 1 140px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.cta{background:var(--acc);border:0;color:#fff;border-radius:10px;padding:8px 14px}
+</style></head><body>
+<div class="top"><div class="bar"><span class="logo">Market<i>Lens</i></span><input id="q" placeholder="Search any NSE or BSE company" autocomplete="off"><button class="ib" id="th">◐</button></div><div id="sr"></div></div>
+<main>
+<section id="v-m">
+ <div class="card"><div class="row"><b id="nm">–</b><span class="tag" id="sy"></span></div>
+  <div class="row"><span class="price" id="px">–</span><span id="ch"></span></div><div class="mute" id="hl"></div>
+  <div class="row" style="margin:10px 0"><span id="rs"></span><span class="sp"></span><span id="ts"></span></div>
+  <div id="chart"></div></div>
+ <div class="card"><h2>Outlook</h2><div id="an" class="mute">Loading analysis…</div></div>
+ <div class="card"><h2>Latest news on this company</h2><div id="nw"></div></div>
+</section>
+<section id="v-t" class="hide"><div class="card"><h2>Top 5 by outlook score</h2><div id="t5" class="mute">Open this tab to load. The first load can take 20 to 30 seconds.</div></div></section>
+<section id="v-u" class="hide"><div class="card"><h2>Market updates</h2><div id="mn" class="mute">Loading…</div><div class="note">Sources: Google News (Times of India, India Today, Economic Times, Reuters and others), plus r/IndianStockMarket when available. X and Instagram need paid or approved APIs.</div></div></section>
+<section id="v-l" class="hide">
+ <div class="card"><h2>Types of trades</h2><div class="flow">
+ <div class="node"><b>Intraday</b><br><span class="mute">Buy and sell the same day. Fast and risky.</span></div>
+ <div class="node"><b>Swing</b><br><span class="mute">Hold days to weeks to ride a trend.</span></div>
+ <div class="node"><b>Delivery</b><br><span class="mute">Hold months or years. Lower stress.</span></div>
+ <div class="node"><b>Futures and options</b><br><span class="mute">Leveraged contracts. Losses can be large.</span></div></div></div>
+ <div class="card"><h2>From idea to trade</h2><div class="flow">
+ <div class="node"><b>1. Research</b><br><span class="mute">News and results</span></div><div class="node"><b>2. Read chart</b><br><span class="mute">Trend, support, volume</span></div>
+ <div class="node"><b>3. Set risk</b><br><span class="mute">Size and stop-loss</span></div><div class="node"><b>4. Order</b><br><span class="mute">Market or limit</span></div>
+ <div class="node"><b>5. Review</b><br><span class="mute">Exit by plan</span></div></div></div>
+ <div class="card"><h2>How to read the outlook score</h2><div class="mute">It blends trend, RSI, 20-day momentum and the mood of recent headlines. It is a rough guide, not a forecast, and past patterns often fail. Never invest money you cannot afford to lose.</div></div>
+</section>
+<div class="note" style="text-align:center">Prices are delayed. Not investment advice. Check with a SEBI-registered advisor.</div>
+</main>
+<nav id="nav"><button class="on" data-v="m">Markets</button><button data-v="t">Top 5</button><button data-v="u">Updates</button><button data-v="l">Learn</button></nav>
+<script>
+const $=s=>document.querySelector(s),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const api=async p=>{const r=await fetch("/api/"+p);if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json()};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const inr=n=>n==null?"–":"₹"+n.toLocaleString("en-IN",{maximumFractionDigits:2});
+let sym="RELIANCE.NS",rng="1M",ct="candle",hist=[],chart,series,loaded={};
+$("#rs").innerHTML=["1D","5D","1M","6M","1Y","5Y"].map(r=>`<button class="chip ${r===rng?"on":""}" data-r="${r}">${r}</button>`).join(" ");
+$("#ts").innerHTML=[["candle","Candles"],["line","Line"],["area","Mountain"]].map(([k,l])=>`<button class="chip ${k===ct?"on":""}" data-c="${k}">${l}</button>`).join(" ");
+function draw(){
+ if(chart)chart.remove();
+ chart=LightweightCharts.createChart($("#chart"),{height:300,layout:{background:{color:"transparent"},textColor:css("--mute")},grid:{vertLines:{color:css("--line")},horzLines:{color:css("--line")}},rightPriceScale:{borderColor:css("--line")},timeScale:{borderColor:css("--line"),timeVisible:rng==="1D"||rng==="5D"}});
+ const up=css("--up"),dn=css("--dn"),acc=css("--acc");
+ if(ct==="candle"){series=chart.addCandlestickSeries({upColor:up,downColor:dn,borderVisible:false,wickUpColor:up,wickDownColor:dn});series.setData(hist)}
+ else{const d=hist.map(x=>({time:x.time,value:x.close}));
+  series=ct==="line"?chart.addLineSeries({color:acc,lineWidth:2}):chart.addAreaSeries({lineColor:acc,topColor:acc+"66",bottomColor:acc+"00"});series.setData(d)}
+ chart.timeScale().fitContent();
+}
+function nitem(n){const s=n.sentiment,c=s>.15?"up":s<-.15?"dn":"mute";return `<div class="li"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="mute"><span class="tag">${esc(n.source)}</span> <span class="${c}">${s>.15?"positive":s<-.15?"negative":"neutral"}</span> ${esc((n.published||"").slice(0,22))}</div></div>`}
+async function quote(){try{const q=await api("quote/"+sym);$("#px").textContent=inr(q.price);const c=q.change_pct;$("#ch").textContent=c==null?"":(c>=0?"▲ ":"▼ ")+Math.abs(c).toFixed(2)+"%";$("#ch").className=c>=0?"up":"dn";$("#hl").textContent=`Day ${inr(q.day_low)} – ${inr(q.day_high)}  ·  52 wk ${inr(q.year_low)} – ${inr(q.year_high)}`}catch(e){$("#px").textContent="No data"}}
+async function hst(){try{hist=await api(`history/${sym}?r=${rng}`);draw()}catch(e){$("#chart").innerHTML='<div class="mute" style="padding:30px">Chart data not available right now. Try another range.</div>'}}
+async function load(){
+ $("#sy").textContent=sym;$("#nm").textContent=sym.split(".")[0];$("#an").textContent="Loading analysis…";$("#nw").innerHTML="";
+ quote();hst();
+ try{const a=await api("analyze/"+sym);$("#nm").textContent=a.name;
+  $("#an").innerHTML=`<div class="price ${a.prob>=50?"up":"dn"}">${a.prob}% <span class="mute" style="font-size:13px;font-weight:400">outlook score for rising over the next few days</span></div><div class="meter"><b style="width:${a.prob}%"></b></div>`+a.factors.map(f=>`<div class="li">${esc(f)}</div>`).join("");
+  $("#nw").innerHTML=a.news.map(nitem).join("")||'<div class="mute">No recent headlines found.</div>'}
+ catch(e){$("#an").textContent="Analysis not available: "+e.message}}
+document.addEventListener("click",e=>{
+ const r=e.target.closest("[data-r]"),c=e.target.closest("[data-c]"),v=e.target.closest("[data-v]");
+ if(r){rng=r.dataset.r;document.querySelectorAll("[data-r]").forEach(x=>x.classList.toggle("on",x===r));hst()}
+ if(c){ct=c.dataset.c;document.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===c));draw()}
+ if(v){const k=v.dataset.v;document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===v));["m","t","u","l"].forEach(s=>$("#v-"+s).classList.toggle("hide",s!==k));
+  if(k==="t"&&!loaded.t){loaded.t=1;$("#t5").textContent="Analysing the market…";api("top5").then(d=>{$("#t5").innerHTML=d.map((x,i)=>`<div class="li" data-s="${x.symbol}"><div class="row"><b>#${i+1} ${esc(x.name)}</b><span class="sp"></span><span class="up">${x.prob}%</span></div><div class="meter"><b style="width:${x.prob}%"></b></div><div class="mute">${esc(x.factors[0])}. ${esc(x.factors[x.factors.length-1])}</div><button class="cta" style="margin-top:6px" data-open="${x.symbol}">Open chart</button></div>`).join("")}).catch(e=>{loaded.t=0;$("#t5").textContent="Could not load: "+e.message})}
+  if(k==="u"&&!loaded.u){loaded.u=1;api("news/market").then(d=>$("#mn").innerHTML=d.map(nitem).join("")).catch(e=>{loaded.u=0;$("#mn").textContent="Could not load: "+e.message})}}
+ const o=e.target.closest("[data-open]");if(o){sym=o.dataset.open;document.querySelector('[data-v="m"]').click();load();scrollTo(0,0)}
+ const s=e.target.closest("#sr [data-s]");if(s){sym=s.dataset.s;$("#sr").style.display="none";$("#q").value="";load()}
+});
+let tm;$("#q").oninput=e=>{clearTimeout(tm);const t=e.target.value.trim();if(t.length<2){$("#sr").style.display="none";return}
+ tm=setTimeout(async()=>{try{const r=await api("search?q="+encodeURIComponent(t));$("#sr").innerHTML=r.map(x=>`<div data-s="${esc(x.symbol)}"><b>${esc(x.symbol)}</b> <span class="mute">${esc(x.name)} ${esc(x.ex)}</span></div>`).join("")||'<div class="mute">No match. Try the company name or its NSE symbol.</div>';$("#sr").style.display="block"}catch(e){}},350)};
+$("#th").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="light"?"dark":"light";draw()};
+setInterval(()=>{if(!$("#v-m").classList.contains("hide")){quote();if(rng==="1D"||rng==="5D")hst()}},20000);
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js");
+addEventListener("resize",()=>hist.length&&draw());
+load();
+</script></body></html>
