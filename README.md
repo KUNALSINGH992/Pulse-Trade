@@ -1,4 +1,4 @@
-# MarketLens (Android app via installable web app)
+# KSMTrade Lens (Android app via installable web app)
 
 Files (keep all 7 together in ONE folder, no subfolders): main.py, requirements.txt, index.html, manifest.json, sw.js, README.md
 

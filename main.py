@@ -1,4 +1,4 @@
-"""MarketLens: market data + news + simple outlook scoring server.
+"""KSMTrade Lens: market data + news + simple outlook scoring server.
 Data: Yahoo Finance (NSE .NS / BSE .BO, delayed), Google News RSS, Reddit RSS (best effort).
 The outlook score is a transparent heuristic, NOT a guaranteed forecast."""
 import os, time, math, zlib, struct, functools
@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, Response
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-app = FastAPI(title="MarketLens")
+app = FastAPI(title="KSMTrade Lens")
 vs = SentimentIntensityAnalyzer()
 _c = {}
 
@@ -30,7 +30,20 @@ UNIVERSE = {
  "WIPRO":"Wipro","HCLTECH":"HCL Technologies","ASIANPAINT":"Asian Paints","TITAN":"Titan Company",
  "ULTRACEMCO":"UltraTech Cement","POWERGRID":"Power Grid","COALINDIA":"Coal India","ADANIENT":"Adani Enterprises",
  "JSWSTEEL":"JSW Steel","TECHM":"Tech Mahindra","TATASTEEL":"Tata Steel","NESTLEIND":"Nestle India","CIPLA":"Cipla",
+ "BAJAJFINSV":"Bajaj Finserv","BAJAJ-AUTO":"Bajaj Auto","BPCL":"Bharat Petroleum","BRITANNIA":"Britannia Industries",
+ "DIVISLAB":"Divi's Laboratories","DRREDDY":"Dr Reddy's Laboratories","EICHERMOT":"Eicher Motors","GRASIM":"Grasim Industries",
+ "HDFCLIFE":"HDFC Life Insurance","HEROMOTOCO":"Hero MotoCorp","HINDALCO":"Hindalco Industries","INDUSINDBK":"IndusInd Bank",
+ "SBILIFE":"SBI Life Insurance","SHRIRAMFIN":"Shriram Finance","TATACONSUM":"Tata Consumer Products","TRENT":"Trent",
+ "APOLLOHOSP":"Apollo Hospitals","ADANIPORTS":"Adani Ports","ETERNAL":"Eternal (Zomato)","BEL":"Bharat Electronics","M&M":"Mahindra & Mahindra",
 }
+
+ALLOW = ("economic times","economictimes","indiatimes","mint","business standard","reuters","moneycontrol","times of india",
+ "indian express","financial express","the hindu","thehindu","ndtv","india today","cnbc","bloomberg","hindustan times",
+ "business today","zee business","bbc","financial times","forbes","theprint","firstpost","news18","wsj","the wire")
+BAD = ("share price","stock price","live nse","live bse","price prediction","prediction for tomorrow","stock quote")
+def trusted(title, src):
+    t, s = title.lower(), src.lower()
+    return any(a in s for a in ALLOW) and not any(b in t for b in BAD)
 
 def fetch_news(q, n=12):
     url = f"https://news.google.com/rss/search?q={quote(q)}+when:2d&hl=en-IN&gl=IN&ceid=IN:en"
@@ -39,13 +52,15 @@ def fetch_news(q, n=12):
     except Exception:
         return []
     out = []
-    for e in f.entries[:n]:
+    for e in f.entries[:40]:
         src = ""
         try: src = e.source.title
         except Exception: pass
-        out.append({"title": e.title, "source": src or "News", "link": e.link,
+        if not trusted(e.title, src): continue
+        out.append({"title": e.title, "source": src, "link": e.link,
                     "published": e.get("published", ""),
                     "sentiment": round(vs.polarity_scores(e.title)["compound"], 2)})
+        if len(out) >= n: break
     return out
 
 def tech(df):
@@ -72,12 +87,13 @@ def tech(df):
 
 def build(sym, name, t, news):
     sent = sum(n["sentiment"] for n in news) / len(news) if news else 0.0
-    total = t["score"] + 0.8 * sent
+    total = t["score"] + 0.5 * sent
     prob = 1 / (1 + math.exp(-1.2 * total))
     prob = min(max(prob, .2), .8)
     f = list(t["factors"])
     f.append(f"News mood across {len(news)} recent headlines: {sent:+.2f} (-1 negative, +1 positive)" if news else "No recent headlines found")
-    return {"symbol": sym, "name": name, "prob": round(prob * 100), "sentiment": round(sent, 2),
+    return {"symbol": sym, "name": name, "prob": round(prob * 100), "total": round(total, 2),
+            "strength": max(0, min(100, round(50 + total * 20))), "sentiment": round(sent, 2),
             "rsi": t["rsi"], "mom20": t["mom20"], "volatility": t["vol"], "factors": f, "news": news}
 
 @app.get("/api/search")
@@ -125,15 +141,70 @@ def quote_(sym: str):
     return cached(("q", sym), 10, run)
 
 @app.get("/api/analyze/{sym}")
-def analyze(sym: str):
+def analyze(sym: str, fresh: int = 0):
+    if fresh: _c.pop(("a", sym), None)
     def run():
         t = tech(yf.Ticker(sym).history(period="1y", auto_adjust=True))
         if not t: raise HTTPException(404, "Not enough price history to analyse")
         name = sym.split(".")[0]
         try: name = yf.Ticker(sym).info.get("shortName") or name
         except Exception: pass
-        return build(sym, name, t, fetch_news(name + " share", 12))
+        r = build(sym, name, t, fetch_news(name + " share", 12))
+        r["at"] = int(time.time())
+        return r
     return cached(("a", sym), 600, run)
+
+NSE_CSV = "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv"
+
+def load_universe():
+    n50 = [{"s": k, "n": v} for k, v in UNIVERSE.items()]
+    allc, ok = [], False
+    try:
+        import io, requests
+        r = requests.get(NSE_CSV, headers={"User-Agent": "Mozilla/5.0", "Accept": "text/csv,*/*"}, timeout=15)
+        r.raise_for_status()
+        df = pd.read_csv(io.StringIO(r.text)); df.columns = [c.strip() for c in df.columns]
+        df = df[df["SERIES"].astype(str).str.strip() == "EQ"]
+        allc = [{"s": str(a).strip(), "n": str(b).strip()} for a, b in zip(df["SYMBOL"], df["NAME OF COMPANY"])]
+        ok = len(allc) > 100
+    except Exception:
+        pass
+    if not ok: allc = sorted(n50, key=lambda x: x["s"])
+    else: allc.sort(key=lambda x: x["s"])
+    return {"n50": n50, "all": allc, "complete": ok}
+
+@app.get("/api/universe")
+def universe():
+    v = _c.get("uni")
+    if v and time.time() - v[0] < (86400 if v[1]["complete"] else 600): return v[1]
+    r = load_universe(); _c["uni"] = (time.time(), r); return r
+
+def pick(df, s):
+    try: d = df[s]
+    except Exception: d = df
+    c = d["Close"]
+    if isinstance(c, pd.DataFrame): c = c.iloc[:, 0]
+    return c.dropna()
+
+@app.get("/api/quotes")
+def quotes(symbols: str):
+    syms = [s for s in symbols.split(",") if s][:50]
+    out, miss = [], []
+    for s in syms:
+        v = _c.get(("qq", s))
+        if v and time.time() - v[0] < 60: out.append(v[1])
+        else: miss.append(s)
+    if miss:
+        try: df = yf.download(miss, period="5d", interval="1d", group_by="ticker", progress=False, threads=True, auto_adjust=False)
+        except Exception: df = None
+        for s in miss:
+            try:
+                c = pick(df, s); last = float(c.iloc[-1]); prev = float(c.iloc[-2]) if len(c) > 1 else None
+                q = {"symbol": s, "price": round(last, 2), "change_pct": round((last - prev) / prev * 100, 2) if prev else None}
+            except Exception:
+                q = {"symbol": s, "price": None, "change_pct": None}
+            _c[("qq", s)] = (time.time(), q); out.append(q)
+    return out
 
 def compute_top():
     syms = [s + ".NS" for s in UNIVERSE]
@@ -149,7 +220,7 @@ def compute_top():
         news = list(ex.map(lambda r: fetch_news(UNIVERSE[r[0][:-3]] + " share", 8), top))
     out = [build(s, UNIVERSE[s[:-3]], t, n) for (s, t), n in zip(top, news)]
     for o in out: o["news"] = o["news"][:3]
-    out.sort(key=lambda x: x["prob"], reverse=True)
+    out.sort(key=lambda x: x["total"], reverse=True)
     return out[:5]
 
 @app.get("/api/top5")
@@ -161,7 +232,7 @@ def market_news():
     def run():
         items = fetch_news("Sensex Nifty stock market India", 15) + fetch_news("BSE NSE stocks today", 10)
         try:
-            f = feedparser.parse("https://www.reddit.com/r/IndianStockMarket/.rss", agent="MarketLens/1.0")
+            f = feedparser.parse("https://www.reddit.com/r/IndianStockMarket/.rss", agent="KSMTradeLens/1.0")
             items += [{"title": e.title, "source": "Reddit r/IndianStockMarket", "link": e.link, "published": e.get("published", ""),
                        "sentiment": round(vs.polarity_scores(e.title)["compound"], 2)} for e in f.entries[:8]]
         except Exception: pass

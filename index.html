@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0b0d10">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.png">
-<title>MarketLens</title>
+<title>KSMTrade Lens</title>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#0b0d10;--card:#14171c;--ink:#eceff3;--mute:#8b93a1;--line:#242830;--up:#22d18b;--dn:#ff5a72;--acc:#5b8cff}
@@ -20,7 +20,7 @@ input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:1
 .ib{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
 #sr{position:absolute;left:12px;right:12px;top:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:50vh;overflow:auto;display:none}
 #sr div{padding:10px 12px;border-bottom:1px solid var(--line)}
-main{max-width:900px;margin:0 auto;padding:12px}
+main{max-width:1240px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 h2{margin:0 0 8px;font-size:15px}.mute{color:var(--mute)}.up{color:var(--up)}.dn{color:var(--dn)}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sp{flex:1}
@@ -36,33 +36,37 @@ nav button{flex:1;background:none;border:0;padding:12px 4px;color:var(--mute)}na
 .hide{display:none}.note{font-size:12px;color:var(--mute);margin-top:8px}
 .flow{display:flex;flex-wrap:wrap;gap:8px}.node{flex:1 1 140px;border:1px solid var(--line);border-radius:10px;padding:10px}
 .cta{background:var(--acc);border:0;color:#fff;border-radius:10px;padding:8px 14px}
-</style></head><body>
-<div class="top"><div class="bar"><span class="logo">Market<i>Lens</i></span><input id="q" placeholder="Search any NSE or BSE company" autocomplete="off"><button class="ib" id="th">◐</button></div><div id="sr"></div></div>
+.lcard{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer}.modal{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}.modal .in{max-width:760px;margin:0 auto}.lesson h3,#lbody h3{margin:18px 0 6px;font-size:15px}.lesson p,.lesson li{line-height:1.55}.lesson ul{padding-left:20px}.qb button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0}.qb button.good{border-color:var(--up);color:var(--up)}.qb button.bad{border-color:var(--dn);color:var(--dn)}.warn{border-left:3px solid var(--dn);padding-left:10px;color:var(--mute)}.mk{display:grid;grid-template-columns:300px 1fr;gap:12px;align-items:start}.mc{min-width:0}#sb{position:sticky;top:70px;max-height:calc(100vh - 150px);overflow:auto}#ob{display:none}.cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}.crow{display:flex;justify-content:space-between;gap:8px;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer}.crow.sel{background:rgba(91,140,255,.16)}#sx{display:none}#v-t,#v-u,#v-l{max-width:820px;margin:0 auto}@media(max-width:860px){.mk{grid-template-columns:1fr}#sb{position:fixed;inset:0;z-index:25;max-height:none;border-radius:0;display:none;padding-top:calc(14px + env(safe-area-inset-top))}#sb.open{display:block}#ob,#sx{display:inline-block}}</style></head><body>
+<div class="top"><div class="bar"><span class="logo">KSMTrade <i>Lens</i></span><input id="q" placeholder="Search any NSE or BSE company" autocomplete="off"><button class="ib" id="th">◐</button></div><div id="sr"></div></div>
 <main>
 <section id="v-m">
+<div class="mk">
+<aside id="sb" class="card">
+ <div class="row"><b>Companies</b><span class="sp"></span><button class="chip" id="sx">Close</button></div>
+ <div class="row" style="margin:8px 0"><button class="chip on" data-g="n50">Nifty 50</button><button class="chip" data-g="all">All listed</button></div>
+ <input id="sf" placeholder="Filter by name or symbol" style="width:100%;flex:none">
+ <div class="row" style="margin:8px 0"><button class="chip on" data-so="def">A–Z</button><button class="chip" data-so="g">Gainers</button><button class="chip" data-so="l">Losers</button></div>
+ <div id="cl" class="mute">Loading companies…</div>
+ <button class="chip" id="mo" style="width:100%;margin-top:8px;display:none">Load more</button>
+ <div class="note">Prices are delayed. Gainers and Losers sort the companies loaded so far.</div>
+</aside>
+<div class="mc"><button class="chip" id="ob" style="margin-bottom:10px">☰ Companies</button>
  <div class="card"><div class="row"><b id="nm">–</b><span class="tag" id="sy"></span></div>
   <div class="row"><span class="price" id="px">–</span><span id="ch"></span></div><div class="mute" id="hl"></div>
   <div class="row" style="margin:10px 0"><span id="rs"></span><span class="sp"></span><span id="ts"></span></div>
   <div id="chart"></div></div>
- <div class="card"><h2>Outlook</h2><div id="an" class="mute">Loading analysis…</div></div>
+ <div class="card"><div class="row"><h2 style="margin:0">Prediction</h2><span class="sp"></span><span class="mute" id="up"></span><button class="chip" id="rf">↻ Refresh</button></div><div id="an" class="mute" style="margin-top:8px">Loading analysis…</div></div>
  <div class="card"><h2>Latest news on this company</h2><div id="nw"></div></div>
-</section>
-<section id="v-t" class="hide"><div class="card"><h2>Top 5 by outlook score</h2><div id="t5" class="mute">Open this tab to load. The first load can take 20 to 30 seconds.</div></div></section>
+</div></div></section>
+<section id="v-t" class="hide"><div class="card"><h2>Top 5 by strength score</h2><div id="t5" class="mute">Open this tab to load. The first load can take 20 to 30 seconds.</div></div></section>
 <section id="v-u" class="hide"><div class="card"><h2>Market updates</h2><div id="mn" class="mute">Loading…</div><div class="note">Sources: Google News (Times of India, India Today, Economic Times, Reuters and others), plus r/IndianStockMarket when available. X and Instagram need paid or approved APIs.</div></div></section>
 <section id="v-l" class="hide">
- <div class="card"><h2>Types of trades</h2><div class="flow">
- <div class="node"><b>Intraday</b><br><span class="mute">Buy and sell the same day. Fast and risky.</span></div>
- <div class="node"><b>Swing</b><br><span class="mute">Hold days to weeks to ride a trend.</span></div>
- <div class="node"><b>Delivery</b><br><span class="mute">Hold months or years. Lower stress.</span></div>
- <div class="node"><b>Futures and options</b><br><span class="mute">Leveraged contracts. Losses can be large.</span></div></div></div>
- <div class="card"><h2>From idea to trade</h2><div class="flow">
- <div class="node"><b>1. Research</b><br><span class="mute">News and results</span></div><div class="node"><b>2. Read chart</b><br><span class="mute">Trend, support, volume</span></div>
- <div class="node"><b>3. Set risk</b><br><span class="mute">Size and stop-loss</span></div><div class="node"><b>4. Order</b><br><span class="mute">Market or limit</span></div>
- <div class="node"><b>5. Review</b><br><span class="mute">Exit by plan</span></div></div></div>
- <div class="card"><h2>How to read the outlook score</h2><div class="mute">It blends trend, RSI, 20-day momentum and the mood of recent headlines. It is a rough guide, not a forecast, and past patterns often fail. Never invest money you cannot afford to lose.</div></div>
+ <div class="card"><h2>Learn to trade</h2><div class="mute" style="margin-bottom:8px">Tap a lesson to open it. Start with Basics.</div><div id="lessons"></div></div>
+ <div class="card"><h2>How to read the outlook and strength scores</h2><div class="mute">They blend trend, RSI, 20-day momentum and the mood of recent headlines. They are a rough guide, not a forecast, and past patterns often fail. Never invest money you cannot afford to lose.</div></div>
 </section>
 <div class="note" style="text-align:center">Prices are delayed. Not investment advice. Check with a SEBI-registered advisor.</div>
 </main>
+<div id="lm" class="modal hide"><div class="in"><button class="chip" id="lx">← Back to lessons</button><div id="lbody"></div></div></div>
 <nav id="nav"><button class="on" data-v="m">Markets</button><button data-v="t">Top 5</button><button data-v="u">Updates</button><button data-v="l">Learn</button></nav>
 <script>
 const $=s=>document.querySelector(s),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -81,22 +85,26 @@ function draw(){
   series=ct==="line"?chart.addLineSeries({color:acc,lineWidth:2}):chart.addAreaSeries({lineColor:acc,topColor:acc+"66",bottomColor:acc+"00"});series.setData(d)}
  chart.timeScale().fitContent();
 }
-function nitem(n){const s=n.sentiment,c=s>.15?"up":s<-.15?"dn":"mute";return `<div class="li"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="mute"><span class="tag">${esc(n.source)}</span> <span class="${c}">${s>.15?"positive":s<-.15?"negative":"neutral"}</span> ${esc((n.published||"").slice(0,22))}</div></div>`}
-async function quote(){try{const q=await api("quote/"+sym);$("#px").textContent=inr(q.price);const c=q.change_pct;$("#ch").textContent=c==null?"":(c>=0?"▲ ":"▼ ")+Math.abs(c).toFixed(2)+"%";$("#ch").className=c>=0?"up":"dn";$("#hl").textContent=`Day ${inr(q.day_low)} – ${inr(q.day_high)}  ·  52 wk ${inr(q.year_low)} – ${inr(q.year_high)}`}catch(e){$("#px").textContent="No data"}}
-async function hst(){try{hist=await api(`history/${sym}?r=${rng}`);draw()}catch(e){$("#chart").innerHTML='<div class="mute" style="padding:30px">Chart data not available right now. Try another range.</div>'}}
+function nitem(n){const s=n.sentiment,c=s>.5?"up":s<-.5?"dn":"mute";return `<div class="li"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="mute"><span class="tag">${esc(n.source)}</span> <span class="${c}">${s>.5?"leans positive":s<-.5?"leans negative":"mood unclear"}</span> ${esc((n.published||"").slice(0,22))}</div></div>`}
+async function quote(){try{const q=await api("quote/"+encodeURIComponent(sym));$("#px").textContent=inr(q.price);const c=q.change_pct;$("#ch").textContent=c==null?"":(c>=0?"▲ ":"▼ ")+Math.abs(c).toFixed(2)+"%";$("#ch").className=c>=0?"up":"dn";$("#hl").textContent=`Day ${inr(q.day_low)} – ${inr(q.day_high)}  ·  52 wk ${inr(q.year_low)} – ${inr(q.year_high)}`}catch(e){$("#px").textContent="No data"}}
+async function hst(){try{hist=await api(`history/${encodeURIComponent(sym)}?r=${rng}`);draw()}catch(e){$("#chart").innerHTML='<div class="mute" style="padding:30px">Chart data not available right now. Try another range.</div>'}}
+async function an(fresh){
+ $("#an").innerHTML='<span class="mute">Calculating…</span>';$("#rf").disabled=true;
+ try{const a=await api("analyze/"+encodeURIComponent(sym)+(fresh?"?fresh=1":""));$("#nm").textContent=a.name;
+  $("#an").innerHTML=`<div class="price ${a.prob>=50?"up":"dn"}">${a.prob}% <span class="mute" style="font-size:13px;font-weight:400">estimated chance of rising over the next few days</span></div><div class="meter"><b style="width:${a.prob}%"></b></div>`+a.factors.map(f=>`<div class="li">${esc(f)}</div>`).join("")+`<div class="note">An estimate from price trend, momentum and recent news. It is not a guarantee.</div>`;
+  $("#up").textContent="Updated "+new Date(a.at*1000).toLocaleTimeString();
+  $("#nw").innerHTML=a.news.map(nitem).join("")||'<div class="mute">No recent headlines from trusted sources.</div>'}
+ catch(e){$("#an").textContent="Prediction not available: "+e.message}
+ $("#rf").disabled=false}
 async function load(){
- $("#sy").textContent=sym;$("#nm").textContent=sym.split(".")[0];$("#an").textContent="Loading analysis…";$("#nw").innerHTML="";
- quote();hst();
- try{const a=await api("analyze/"+sym);$("#nm").textContent=a.name;
-  $("#an").innerHTML=`<div class="price ${a.prob>=50?"up":"dn"}">${a.prob}% <span class="mute" style="font-size:13px;font-weight:400">outlook score for rising over the next few days</span></div><div class="meter"><b style="width:${a.prob}%"></b></div>`+a.factors.map(f=>`<div class="li">${esc(f)}</div>`).join("");
-  $("#nw").innerHTML=a.news.map(nitem).join("")||'<div class="mute">No recent headlines found.</div>'}
- catch(e){$("#an").textContent="Analysis not available: "+e.message}}
+ $("#sy").textContent=sym;$("#nm").textContent=sym.split(".")[0];$("#nw").innerHTML="";
+ quote();hst();an(false)}
 document.addEventListener("click",e=>{
  const r=e.target.closest("[data-r]"),c=e.target.closest("[data-c]"),v=e.target.closest("[data-v]");
  if(r){rng=r.dataset.r;document.querySelectorAll("[data-r]").forEach(x=>x.classList.toggle("on",x===r));hst()}
  if(c){ct=c.dataset.c;document.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===c));draw()}
  if(v){const k=v.dataset.v;document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===v));["m","t","u","l"].forEach(s=>$("#v-"+s).classList.toggle("hide",s!==k));
-  if(k==="t"&&!loaded.t){loaded.t=1;$("#t5").textContent="Analysing the market…";api("top5").then(d=>{$("#t5").innerHTML=d.map((x,i)=>`<div class="li" data-s="${x.symbol}"><div class="row"><b>#${i+1} ${esc(x.name)}</b><span class="sp"></span><span class="up">${x.prob}%</span></div><div class="meter"><b style="width:${x.prob}%"></b></div><div class="mute">${esc(x.factors[0])}. ${esc(x.factors[x.factors.length-1])}</div><button class="cta" style="margin-top:6px" data-open="${x.symbol}">Open chart</button></div>`).join("")}).catch(e=>{loaded.t=0;$("#t5").textContent="Could not load: "+e.message})}
+  if(k==="t"&&!loaded.t){loaded.t=1;$("#t5").textContent="Analysing the market…";api("top5").then(d=>{$("#t5").innerHTML=d.map((x,i)=>`<div class="li" data-s="${x.symbol}"><div class="row"><b>#${i+1} ${esc(x.name)}</b><span class="sp"></span><span class="up">${x.strength}/100</span></div><div class="meter"><b style="width:${x.strength}%"></b></div><div class="mute">${x.factors.map(f=>esc(f)).join("<br>")}</div><button class="cta" style="margin-top:6px" data-open="${x.symbol}">Open chart</button></div>`).join("")}).catch(e=>{loaded.t=0;$("#t5").textContent="Could not load: "+e.message})}
   if(k==="u"&&!loaded.u){loaded.u=1;api("news/market").then(d=>$("#mn").innerHTML=d.map(nitem).join("")).catch(e=>{loaded.u=0;$("#mn").textContent="Could not load: "+e.message})}}
  const o=e.target.closest("[data-open]");if(o){sym=o.dataset.open;document.querySelector('[data-v="m"]').click();load();scrollTo(0,0)}
  const s=e.target.closest("#sr [data-s]");if(s){sym=s.dataset.s;$("#sr").style.display="none";$("#q").value="";load()}
@@ -105,6 +113,89 @@ let tm;$("#q").oninput=e=>{clearTimeout(tm);const t=e.target.value.trim();if(t.l
  tm=setTimeout(async()=>{try{const r=await api("search?q="+encodeURIComponent(t));$("#sr").innerHTML=r.map(x=>`<div data-s="${esc(x.symbol)}"><b>${esc(x.symbol)}</b> <span class="mute">${esc(x.name)} ${esc(x.ex)}</span></div>`).join("")||'<div class="mute">No match. Try the company name or its NSE symbol.</div>';$("#sr").style.display="block"}catch(e){}},350)};
 $("#th").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="light"?"dark":"light";draw()};
 setInterval(()=>{if(!$("#v-m").classList.contains("hide")){quote();if(rng==="1D"||rng==="5D")hst()}},20000);
+const LESSONS=[
+{id:"basics",t:"Basics: orders, costs and risk",lv:"Start here",s:"The words and rules every trader needs before the first trade.",
+b:`<h3>Where trading happens</h3><p>Indian shares trade on NSE and BSE, Monday to Friday, 9:15 AM to 3:30 PM IST, except market holidays. You need a demat account (it holds your shares) and a trading account with a SEBI-registered broker.</p>
+<h3>Order types</h3><ul><li><b>Market order:</b> buys or sells right now at the best available price. Fast, but the price can slip when the market moves quickly.</li><li><b>Limit order:</b> you set the price. It fills only at your price or better.</li><li><b>Stop-loss order:</b> sells automatically if the price falls to a level you chose, so a loss stays capped.</li></ul>
+<h3>Product types</h3><ul><li><b>Delivery (CNC):</b> shares go to your demat account and you can hold them as long as you like.</li><li><b>Intraday (MIS):</b> must be closed the same day. If you forget, the broker closes it for you near the end of the day.</li></ul><p>Names vary slightly between brokers.</p>
+<h3>Costs people forget</h3><p>Brokerage, STT (securities transaction tax), exchange charges, GST and stamp duty. On small profits these can wipe out the gain, so always work out the net profit after costs.</p>
+<h3>Risk rules for beginners</h3><ul><li>Risk only a small part of your capital on one trade. Many people use 1 to 2 percent.</li><li>Decide your stop-loss before you buy, not after the price moves.</li><li>Never trade with borrowed money or money you need for rent, bills or fees.</li><li>Keep a trade diary: why you entered, why you exited, what you learned.</li></ul>`,
+qz:[{q:"Which order lets you choose the price you are willing to pay?",o:["Market order","Limit order","Stop-loss order"],a:1,w:"A limit order fills only at your price or better."},{q:"Why decide the stop-loss before you buy?",o:["So you cap the loss before emotions take over","Because brokers require it","To make profit certain"],a:0,w:"A pre-set exit stops a small loss from growing while you hope for a recovery."}]},
+{id:"intraday",t:"Intraday trading",lv:"High risk",s:"Buy and sell the same day. Fast, stressful and costly.",
+b:`<h3>What it is</h3><p>You buy and sell the same stock on the same day and keep nothing overnight. You aim to profit from small price moves, so you watch charts all day.</p>
+<h3>How it works in India</h3><ul><li>You use the intraday (MIS) product type and the broker lets you trade with leverage, meaning a bigger position than your cash.</li><li>Open positions are closed automatically by the broker before the market closes.</li><li>You can also sell first and buy back later the same day (short selling).</li></ul>
+<h3>Example</h3><p>You buy 100 shares at ₹500 and sell at ₹505. Gross profit is ₹5 x 100 = ₹500. Brokerage, taxes and charges come off that, so your real profit is lower. If the price had fallen to ₹495 instead, you would lose about ₹500 plus the same charges.</p>
+<h3>Risks</h3><p class="warn">SEBI studies found that roughly 7 in 10 individual intraday traders lost money. Leverage makes losses bigger, and frequent trading adds up the costs.</p>
+<h3>Beginner rules</h3><ul><li>Practise on paper or with very small amounts first.</li><li>Place a stop-loss on every trade.</li><li>Many beginners avoid the first 15 minutes, when prices swing wildly.</li><li>Stop for the day after a set loss limit.</li></ul>`,
+qz:[{q:"What happens to an intraday (MIS) position you forget to close?",o:["It stays open for a week","The broker closes it near the end of the day","It converts into a long-term investment for free"],a:1,w:"Brokers auto square-off intraday positions before the close."},{q:"Why can intraday profits be smaller than they look?",o:["Brokerage and taxes are deducted","The exchange pays a fee to you","Prices cannot move in one day"],a:0,w:"Charges on both the buy and the sell reduce the net profit."}]},
+{id:"swing",t:"Swing trading",lv:"Medium risk",s:"Hold for days or weeks to catch one price swing.",
+b:`<h3>What it is</h3><p>You hold a stock for a few days to a few weeks, trying to catch one move within a trend. You do not watch the screen all day.</p>
+<h3>What swing traders look at</h3><ul><li><b>Trend:</b> is the price making higher highs and higher lows (uptrend) or the opposite?</li><li><b>Support and resistance:</b> price levels where the stock has often stopped falling or rising.</li><li><b>Volume:</b> a move on high volume is stronger than one on low volume.</li><li><b>Indicators:</b> averages and RSI, the same ones used in this app's Outlook score.</li></ul>
+<h3>Plan every trade with three numbers</h3><p>Entry price, stop-loss and target. Example: buy at ₹1,000, stop-loss at ₹950, target ₹1,100. You risk ₹50 to make ₹100, a risk-reward of 1 to 2. With that ratio you can be wrong half the time and still not lose overall.</p>
+<h3>Risks</h3><ul><li><b>Overnight gaps:</b> news or results can open the stock far below your stop-loss.</li><li>Trends reverse without warning, and indicators are wrong often.</li></ul>
+<h3>Beginner rules</h3><ul><li>Use the delivery (CNC) product type for positions held overnight.</li><li>Check the results calendar so you are not surprised by earnings.</li><li>Do not add to a losing trade.</li></ul>`,
+qz:[{q:"You buy at ₹1,000 with a stop-loss at ₹950 and a target of ₹1,100. What is the risk-reward?",o:["1 to 1","1 to 2","2 to 1"],a:1,w:"You risk ₹50 to gain ₹100, so reward is twice the risk."},{q:"What is an overnight gap?",o:["A holiday with no trading","The stock opening far from yesterday's close","A fee for holding shares"],a:1,w:"Gaps can jump past your stop-loss, so the loss may be larger than planned."}]},
+{id:"delivery",t:"Delivery and long-term investing",lv:"Lower stress",s:"Own good businesses for months or years.",
+b:`<h3>What it is</h3><p>You buy shares, they sit in your demat account, and you hold them for months or years. You earn from the business growing and from dividends.</p>
+<h3>What to check before buying</h3><ul><li><b>Revenue and profit:</b> are they growing over several years?</li><li><b>Debt:</b> too much debt makes a company fragile.</li><li><b>P/E ratio:</b> the price compared with yearly profit. Compare it with similar companies, not in isolation.</li><li><b>Management and industry:</b> does the company have a lasting advantage?</li></ul>
+<h3>Habits that help</h3><ul><li><b>SIP:</b> invest a fixed amount every month so you buy at many different prices.</li><li><b>Diversify:</b> do not put everything in one stock or one sector.</li><li><b>Be patient:</b> prices fall sharply from time to time even for good companies.</li></ul>
+<h3>Tax in India</h3><p>Under the rules set in the July 2024 Budget, equity shares held for over 12 months are taxed as long-term gains at 12.5 percent on gains above ₹1.25 lakh a year. Shares sold within 12 months are taxed at 20 percent. Tax rules change, so check the latest rates or ask a tax professional.</p>
+<h3>Risks</h3><p class="warn">Even long-term investments can lose money. A company can fail, and a falling price may never recover.</p>`,
+qz:[{q:"What is the main idea behind a monthly SIP?",o:["You buy at many different prices over time","It guarantees profit","It avoids all taxes"],a:0,w:"Regular investing spreads your buying across highs and lows."},{q:"Why compare a P/E ratio with similar companies?",o:["Different industries have different normal P/E levels","P/E is always the same everywhere","It shows tomorrow's price"],a:0,w:"A P/E that is high for a bank may be normal for a software company."}]},
+{id:"futures",t:"Futures",lv:"Very high risk",s:"Leveraged contracts on stocks and indices.",
+b:`<h3>What it is</h3><p>A futures contract is an agreement to buy or sell something at a fixed price on a set future date. In India you can trade futures on stocks and on indices such as Nifty.</p>
+<h3>Key terms</h3><ul><li><b>Lot size:</b> you trade in fixed-size lots set by the exchange, not single shares.</li><li><b>Margin:</b> you pay only a fraction of the contract value up front.</li><li><b>Mark-to-market:</b> profits and losses are settled in your account every day.</li><li><b>Expiry:</b> the contract ends on a set date and must be closed or settled.</li></ul>
+<h3>Why it is dangerous</h3><p>Example: a contract worth ₹10 lakh needs about ₹1.2 lakh of margin. If the price falls 5 percent, you lose ₹50,000, which is about 42 percent of the money you put in. A bigger fall can take more than your margin, and the broker will ask you to add money.</p>
+<p class="warn">SEBI studies found that roughly 9 in 10 individual traders in futures and options lost money over recent years.</p>
+<h3>Beginner rules</h3><ul><li>Do not start here. Learn delivery and swing trading first.</li><li>Practise on paper trading before using real money.</li><li>Never use money you cannot afford to lose.</li></ul>`,
+qz:[{q:"What does leverage do to losses?",o:["Makes them larger","Removes them","Makes them smaller"],a:0,w:"Leverage amplifies both gains and losses relative to the money you put in."},{q:"Can a futures trader lose more than the margin paid?",o:["No, never","Yes, losses can exceed the margin","Only on expiry day"],a:1,w:"Daily settlement can require you to add more money."}]},
+{id:"options",t:"Options",lv:"Very high risk",s:"Pay a premium for the right to buy or sell later.",
+b:`<h3>What it is</h3><p>An option gives you the right, not the duty, to buy or sell at a fixed price (the strike) before a set date (the expiry). You pay a price for that right, called the premium.</p>
+<h3>Two kinds</h3><ul><li><b>Call option:</b> gains value when the price rises above the strike.</li><li><b>Put option:</b> gains value when the price falls below the strike.</li></ul>
+<h3>Buyers and sellers</h3><ul><li><b>Buyer:</b> pays the premium. The most they can lose is that premium.</li><li><b>Seller (writer):</b> collects the premium but can lose far more, and must keep a large margin.</li></ul>
+<h3>Example</h3><p>Nifty is at 25,000. You buy a 25,100 call for a premium of ₹100 per unit. If Nifty ends below 25,100 at expiry, the option is worthless and you lose the premium (₹100 x the lot size). If Nifty ends at 25,400, the option is worth ₹300, a profit of ₹200 per unit before charges.</p>
+<h3>Time decay</h3><p>An option loses value every day as expiry nears, even if the price does not move. That is why many options expire worthless, and why being right about direction but wrong about timing still loses money.</p>
+<p class="warn">SEBI studies found that roughly 9 in 10 individual traders in futures and options lost money.</p>
+<h3>Beginner rules</h3><ul><li>Learn on paper trading first.</li><li>Avoid selling options until you fully understand margin and risk.</li><li>Never risk money you cannot afford to lose.</li></ul>`,
+qz:[{q:"What is the most an option buyer can lose?",o:["The premium paid","Unlimited amount","Nothing"],a:0,w:"A buyer's loss is capped at the premium, though losing all of it is common."},{q:"What is time decay?",o:["Options lose value as expiry nears","Stocks lose value over time","Brokers charge more each day"],a:0,w:"The time left in an option is part of its price, and it shrinks every day."}]}
+];
+let curL=null;
+$("#lessons").innerHTML=LESSONS.map(l=>`<div class="lcard" data-les="${l.id}"><div class="row"><b>${l.t}</b><span class="sp"></span><span class="tag">${l.lv}</span></div><div class="mute">${l.s}</div></div>`).join("");
+function openLesson(id){curL=LESSONS.find(l=>l.id===id);
+ $("#lbody").innerHTML=`<h2 style="font-size:20px">${curL.t}</h2><span class="tag">${curL.lv}</span><div class="lesson">${curL.b}</div><h3>Check yourself</h3>`+curL.qz.map((q,i)=>`<div class="qb card"><b>${q.q}</b>${q.o.map((o,j)=>`<button data-qz="${i}:${j}">${o}</button>`).join("")}<div class="why mute"></div></div>`).join("")+`<div class="note">For education only. This is not investment advice.</div>`;
+ $("#lm").classList.remove("hide");$("#lm").scrollTop=0}
+document.addEventListener("click",e=>{
+ const l=e.target.closest("[data-les]");if(l)openLesson(l.dataset.les);
+ if(e.target.closest("#lx"))$("#lm").classList.add("hide");
+ const q=e.target.closest("[data-qz]");if(q&&curL){const [qi,oi]=q.dataset.qz.split(":").map(Number),it=curL.qz[qi],bx=q.closest(".qb");
+  bx.querySelectorAll("button").forEach((b,i)=>{b.disabled=true;if(i===it.a)b.classList.add("good");else if(i===oi)b.classList.add("bad")});
+  bx.querySelector(".why").textContent=(oi===it.a?"Correct. ":"Not quite. ")+it.w}});
+
+let UNI={n50:[],all:[]},grp="n50",shown=40,so="def",Q={},lastPart=[],lastMore=false;
+const pe=c=>c==null?"":(c>=0?"▲ ":"▼ ")+Math.abs(c).toFixed(2)+"%";
+function filt(){let L=grp==="n50"?UNI.n50:UNI.all;const f=$("#sf").value.trim().toLowerCase();if(f)L=L.filter(x=>x.s.toLowerCase().includes(f)||x.n.toLowerCase().includes(f));return L}
+function drawList(part,more){lastPart=part;lastMore=more;
+ $("#cl").innerHTML=part.map(x=>{const q=Q[x.s],ok=q&&q.p!=null;return `<div class="crow ${x.s+".NS"===sym?"sel":""}" data-sym="${esc(x.s)}"><div style="min-width:0"><b>${esc(x.s)}</b><div class="mute cn">${esc(x.n)}</div></div><div style="text-align:right">${ok?inr(q.p):"…"}<div class="${ok&&q.c<0?"dn":"up"}">${ok?pe(q.c):""}</div></div></div>`}).join("")||'<div class="mute">No company matches.</div>';
+ $("#mo").style.display=more?"block":"none"}
+async function needQ(list,force){const now=Date.now(),miss=list.filter(x=>force||!Q[x.s]||now-Q[x.s].t>60000).map(x=>x.s+".NS");
+ for(let i=0;i<miss.length;i+=40){const ch=miss.slice(i,i+40);let got={};
+  try{(await api("quotes?symbols="+encodeURIComponent(ch.join(",")))).forEach(q=>got[q.symbol]=q)}catch(e){}
+  ch.forEach(s=>{const q=got[s];Q[s.replace(/\.NS$/,"")]=q?{p:q.price,c:q.change_pct,t:Date.now()}:{p:null,c:null,t:Date.now()}})}}
+async function renderSB(force){const L=filt();let part=L.slice(0,shown);const more=L.length>shown;drawList(part,more);await needQ(part,force);
+ if(so!=="def"){const d=so==="g"?-999:999;part=part.slice().sort((a,b)=>{const x=(Q[a.s]&&Q[a.s].c!=null)?Q[a.s].c:d,y=(Q[b.s]&&Q[b.s].c!=null)?Q[b.s].c:d;return so==="g"?y-x:x-y})}
+ drawList(part,more)}
+document.addEventListener("click",e=>{
+ const g=e.target.closest("[data-g]");if(g){grp=g.dataset.g;shown=40;document.querySelectorAll("[data-g]").forEach(x=>x.classList.toggle("on",x===g));renderSB()}
+ const s=e.target.closest("[data-so]");if(s){so=s.dataset.so;document.querySelectorAll("[data-so]").forEach(x=>x.classList.toggle("on",x===s));renderSB()}
+ if(e.target.closest("#mo")){shown+=40;renderSB()}
+ const r=e.target.closest(".crow");if(r){sym=r.dataset.sym+".NS";$("#sb").classList.remove("open");load();drawList(lastPart,lastMore);scrollTo(0,0)}
+ if(e.target.closest("#ob"))$("#sb").classList.add("open");
+ if(e.target.closest("#sx"))$("#sb").classList.remove("open")});
+$("#sf").oninput=()=>{shown=40;renderSB()};
+$("#rf").onclick=()=>{an(true);quote()};
+api("universe").then(u=>{UNI=u;renderSB()}).catch(()=>{$("#cl").textContent="Could not load the company list."});
+setInterval(()=>{if(!$("#v-m").classList.contains("hide"))renderSB(true)},60000);
+
 if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js");
 addEventListener("resize",()=>hist.length&&draw());
 load();
